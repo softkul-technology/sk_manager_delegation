@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sk_manager_delegation_user,sk.manager.delegation.user,model_sk_manager_delegation,base.group_user,1,0,0,0
+access_sk_manager_delegation_hr_user,sk.manager.delegation.hr.user,model_sk_manager_delegation,hr.group_hr_user,1,1,1,1
+access_sk_manager_delegation_hr_manager,sk.manager.delegation.hr.manager,model_sk_manager_delegation,hr.group_hr_manager,1,1,1,0

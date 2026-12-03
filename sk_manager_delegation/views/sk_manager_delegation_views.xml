@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sk_manager_delegation_view_list" model="ir.ui.view">
+        <field name="name">sk.manager.delegation.list</field>
+        <field name="model">sk.manager.delegation</field>
+        <field name="arch" type="xml">
+            <list string="Delegations"
+                  decoration-success="status == 'running'"
+                  decoration-warning="status == 'waiting'"
+                  decoration-muted="status in ('finished', 'cancelled')">
+                <field name="absent_employee_id"/>
+                <field name="acting_employee_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="origin_leave_id"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'running'"
+                       decoration-warning="status == 'waiting'"
+                       decoration-info="status == 'finished'"
+                       decoration-danger="status == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sk_manager_delegation_view_form" model="ir.ui.view">
+        <field name="name">sk.manager.delegation.form</field>
+        <field name="model">sk.manager.delegation</field>
+        <field name="arch" type="xml">
+            <form string="Manager Delegation">
+                <header>
+                    <button name="button_start" type="object" string="Activate"
+                            class="btn-primary" invisible="status != 'waiting'"/>
+                    <button name="button_stop" type="object" string="End Delegation"
+                            class="btn-secondary" invisible="status != 'running'"/>
+                    <button name="button_abort" type="object" string="Cancel"
+                            class="btn-secondary" invisible="status not in ('waiting', 'running')"/>
+                    <field name="status" widget="statusbar" statusbar_visible="waiting,running,finished"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="absent_employee_id" readonly="1" placeholder="Delegating Manager"/></h1>
+                    </div>
+                    <group>
+                        <group string="Delegation">
+                            <field name="absent_employee_id" readonly="status != 'waiting'"/>
+                            <field name="acting_employee_id" readonly="status != 'waiting'"/>
+                            <field name="origin_leave_id" readonly="1"/>
+                        </group>
+                        <group string="Period">
+                            <field name="start_date" readonly="status != 'waiting'"/>
+                            <field name="end_date" readonly="status != 'waiting'"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="remarks" nolabel="1" colspan="2" placeholder="Additional notes..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sk_manager_delegation_view_search" model="ir.ui.view">
+        <field name="name">sk.manager.delegation.search</field>
+        <field name="model">sk.manager.delegation</field>
+        <field name="arch" type="xml">
+            <search string="Delegations">
+                <field name="absent_employee_id"/>
+                <field name="acting_employee_id"/>
+                <filter name="filter_running" string="Active" domain="[('status', '=', 'running')]"/>
+                <filter name="filter_waiting" string="Pending" domain="[('status', '=', 'waiting')]"/>
+                <filter name="filter_finished" string="Done" domain="[('status', '=', 'finished')]"/>
+                <filter name="filter_cancelled" string="Cancelled" domain="[('status', '=', 'cancelled')]"/>
+                <group>
+                    <filter name="groupby_absent" string="Delegating Manager" context="{'group_by': 'absent_employee_id'}"/>
+                    <filter name="groupby_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="sk_manager_delegation_action" model="ir.actions.act_window">
+        <field name="name">Manager Delegations</field>
+        <field name="res_model">sk.manager.delegation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="sk_manager_delegation_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No delegations found</p>
+            <p>A delegation is created automatically when a manager's time off
+               with a delegate employee gets approved.</p>
+        </field>
+    </record>
+
+    <menuitem id="sk_menu_delegation_root" name="Delegations"
+              parent="hr.menu_hr_root" sequence="99"/>
+    <menuitem id="sk_menu_delegation" name="Manager Delegations"
+              parent="sk_menu_delegation_root" action="sk_manager_delegation_action" sequence="1"/>
+</odoo>

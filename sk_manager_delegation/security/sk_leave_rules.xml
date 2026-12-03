@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Give acting managers access to hr.leave / hr.leave.allocation
+         (domains are defined in models/leave_rule_domains.py) -->
+    <function model="hr.leave" name="_sk_apply_delegate_rules"/>
+</odoo>

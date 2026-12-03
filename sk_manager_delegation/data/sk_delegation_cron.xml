@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sk_cron_delegation_status" model="ir.cron">
+        <field name="name">Manager Delegation: start / end by date</field>
+        <field name="model_id" ref="model_sk_manager_delegation"/>
+        <field name="state">code</field>
+        <field name="code">model._sk_cron_refresh_status()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

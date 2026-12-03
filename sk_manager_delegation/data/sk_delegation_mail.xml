@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sk_mail_delegation_started" model="mail.template">
+        <field name="name">Manager Delegation: Activated</field>
+        <field name="model_id" ref="model_sk_manager_delegation"/>
+        <field name="subject">Delegation Activated - {{ object.absent_employee_id.name }}</field>
+        <field name="email_from">{{ object.env.company.email or user.email or '' }}</field>
+        <field name="email_to">{{ object.acting_employee_id.work_email }}</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p>Dear <t t-out="object.acting_employee_id.name or ''"/>,</p>
+    <p>
+        You have been assigned as the acting manager for
+        <strong><t t-out="object.absent_employee_id.name or ''"/></strong>.
+        The delegation is now active and you may carry out the delegated
+        actions according to the permissions assigned to you.
+    </p>
+    <p><strong>Delegation Details</strong></p>
+    <ul>
+        <li>Delegator: <t t-out="object.absent_employee_id.name or ''"/></li>
+        <li>Effective From: <t t-out="object.start_date or ''"/></li>
+        <li>Effective Until: <t t-out="object.end_date or ''"/></li>
+    </ul>
+    <p>Regards,<br/><t t-out="object.env.company.name or ''"/></p>
+</div>
+        </field>
+    </record>
+
+    <record id="sk_mail_delegation_ended" model="mail.template">
+        <field name="name">Manager Delegation: Deactivated</field>
+        <field name="model_id" ref="model_sk_manager_delegation"/>
+        <field name="subject">Delegation Deactivated - {{ object.absent_employee_id.name }}</field>
+        <field name="email_from">{{ object.env.company.email or user.email or '' }}</field>
+        <field name="email_to">{{ object.acting_employee_id.work_email }}</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p>Dear <t t-out="object.acting_employee_id.name or ''"/>,</p>
+    <p>
+        Your delegated access for
+        <strong><t t-out="object.absent_employee_id.name or ''"/></strong>
+        has ended. You can no longer act on behalf of this user.
+    </p>
+    <p>Regards,<br/><t t-out="object.env.company.name or ''"/></p>
+</div>
+        </field>
+    </record>
+</odoo>

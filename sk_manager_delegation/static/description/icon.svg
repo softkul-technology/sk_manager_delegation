@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B4BDB"/><stop offset="1" stop-color="#1FA5A0"/>
+    </linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#bg)"/>
+  <rect width="512" height="256" rx="104" fill="url(#gl)"/>
+  <!-- absent manager (faded, dashed outline) -->
+  <g opacity=".55">
+    <circle cx="150" cy="215" r="50" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="20 14"/>
+    <path d="M68 372c0-55 37-92 82-92s82 37 82 92" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="20 14"/>
+  </g>
+  <!-- acting manager (solid) -->
+  <circle cx="362" cy="215" r="52" fill="#fff"/>
+  <path d="M278 378c0-58 38-96 84-96s84 38 84 96z" fill="#fff"/>
+  <!-- handover arrow -->
+  <path d="M168 128 Q256 52 336 118" fill="none" stroke="#FFD166" stroke-width="18" stroke-linecap="round"/>
+  <path d="M312 92 L350 128 L302 140 Z" fill="#FFD166" stroke="#FFD166" stroke-width="8" stroke-linejoin="round"/>
+  <!-- calendar badge -->
+  <g transform="translate(206 336)">
+    <rect width="100" height="100" rx="20" fill="#fff"/>
+    <rect width="100" height="30" rx="20" fill="#FFD166"/>
+    <rect y="16" width="100" height="14" fill="#FFD166"/>
+    <rect x="22" y="-10" width="12" height="24" rx="6" fill="#3E3796"/>
+    <rect x="66" y="-10" width="12" height="24" rx="6" fill="#3E3796"/>
+    <path d="M30 66 l14 14 l28 -30" fill="none" stroke="#1FA5A0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
