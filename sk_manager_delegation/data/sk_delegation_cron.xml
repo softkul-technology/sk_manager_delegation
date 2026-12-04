@@ -6,7 +6,7 @@
         <field name="state">code</field>
         <field name="code">model._sk_cron_refresh_status()</field>
         <field name="interval_number">1</field>
-        <field name="interval_type">days</field>
+        <field name="interval_type">hours</field>
         <field name="priority">5</field>
         <field name="active" eval="True"/>
     </record>

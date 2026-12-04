@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Carries the delegated access. Added to the delegatee while a delegation
+         runs and removed when it ends (unless another running delegation needs it). -->
+    <record id="group_sk_acting_manager" model="res.groups">
+        <field name="name">Acting Manager (Delegation)</field>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="comment">Granted automatically while the user covers another manager through an active delegation. Do not assign by hand.</field>
+    </record>
+</odoo>

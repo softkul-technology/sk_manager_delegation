@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Give acting managers access to hr.leave / hr.leave.allocation
-         (domains are defined in models/leave_rule_domains.py) -->
-    <function model="hr.leave" name="_sk_apply_delegate_rules"/>
+    <!-- Additive rule: the standard hr_holidays rules are not modified.
+         Rules of different groups are OR'ed, so this only adds access: the
+         acting manager reaches the time off of the team they currently cover. -->
+    <record id="sk_rule_leave_acting_manager" model="ir.rule">
+        <field name="name">Time Off: acting manager of a delegated team</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="groups" eval="[Command.link(ref('sk_manager_delegation.group_sk_acting_manager'))]"/>
+        <field name="domain_force">[('employee_id.sk_delegation_ids', 'any', [
+            ('acting_user_id', '=', user.id),
+            ('status', '=', 'running'),
+            ('scope_ids.model', '=', 'hr.leave'),
+        ])]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

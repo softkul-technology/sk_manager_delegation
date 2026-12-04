@@ -12,7 +12,8 @@
                 <field name="acting_employee_id"/>
                 <field name="start_date"/>
                 <field name="end_date"/>
-                <field name="origin_leave_id"/>
+                <field name="scope_ids" widget="many2many_tags" optional="show"/>
+                <field name="origin_leave_id" optional="hide"/>
                 <field name="status" widget="badge"
                        decoration-success="status == 'running'"
                        decoration-warning="status == 'waiting'"
@@ -33,27 +34,74 @@
                     <button name="button_stop" type="object" string="End Delegation"
                             class="btn-secondary" invisible="status != 'running'"/>
                     <button name="button_abort" type="object" string="Cancel"
-                            class="btn-secondary" invisible="status not in ('waiting', 'running')"/>
+                            class="btn-secondary" invisible="status not in ('waiting', 'running')"
+                            confirm="Cancel this delegation? If it is active, the delegatee's access is taken back now."/>
+                    <button name="button_reset_to_pending" type="object" string="Reset to Pending"
+                            class="btn-secondary" invisible="status != 'cancelled'"/>
                     <field name="status" widget="statusbar" statusbar_visible="waiting,running,finished"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_snapshots" type="object" class="oe_stat_button" icon="fa-history"
+                                invisible="not snapshot_count">
+                            <field name="snapshot_count" widget="statinfo" string="Snapshots"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="absent_employee_id" readonly="1" placeholder="Delegating Manager"/></h1>
                     </div>
                     <group>
                         <group string="Delegation">
                             <field name="absent_employee_id" readonly="status != 'waiting'"/>
-                            <field name="acting_employee_id" readonly="status != 'waiting'"/>
-                            <field name="origin_leave_id" readonly="1"/>
+                            <field name="acting_employee_id" readonly="status not in ('waiting', 'running')"/>
+                            <field name="acting_user_id" readonly="1"/>
+                            <field name="scope_ids" widget="many2many_tags" readonly="status not in ('waiting', 'running')"/>
+                            <field name="origin_leave_id" readonly="1" invisible="not origin_leave_id"/>
                         </group>
                         <group string="Period">
-                            <field name="start_date" readonly="status != 'waiting'"/>
-                            <field name="end_date" readonly="status != 'waiting'"/>
+                            <field name="start_date" readonly="status not in ('waiting', 'running')"/>
+                            <field name="end_date" readonly="status not in ('waiting', 'running')"/>
+                            <field name="activated_on" invisible="not activated_on"/>
+                            <field name="deactivated_on" invisible="not deactivated_on"/>
                         </group>
                     </group>
-                    <group string="Notes">
-                        <field name="remarks" nolabel="1" colspan="2" placeholder="Additional notes..."/>
-                    </group>
+                    <notebook>
+                        <page string="Delegated Team" name="team">
+                            <p class="text-muted" invisible="status == 'running'">
+                                The team (direct reports of the delegator) is linked when the delegation becomes active.
+                            </p>
+                            <field name="team_employee_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="job_title"/>
+                                    <field name="department_id"/>
+                                    <field name="leave_manager_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Current Access" name="access">
+                            <group>
+                                <field name="required_group_ids" widget="many2many_tags"/>
+                                <field name="granted_group_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+                        <page string="Access Snapshots" name="snapshots">
+                            <field name="snapshot_ids" readonly="1">
+                                <list create="0" delete="0">
+                                    <field name="taken_on"/>
+                                    <field name="event" widget="badge"
+                                           decoration-success="event == 'activate'"
+                                           decoration-info="event == 'deactivate'"/>
+                                    <field name="done_by_id"/>
+                                    <field name="summary"/>
+                                    <field name="groups_changed_ids" widget="many2many_tags"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="remarks" placeholder="Additional notes..."/>
+                        </page>
+                    </notebook>
                 </sheet>
                 <chatter/>
             </form>
@@ -67,6 +115,7 @@
             <search string="Delegations">
                 <field name="absent_employee_id"/>
                 <field name="acting_employee_id"/>
+                <field name="team_employee_ids"/>
                 <filter name="filter_running" string="Active" domain="[('status', '=', 'running')]"/>
                 <filter name="filter_waiting" string="Pending" domain="[('status', '=', 'waiting')]"/>
                 <filter name="filter_finished" string="Done" domain="[('status', '=', 'finished')]"/>
@@ -86,8 +135,110 @@
         <field name="search_view_id" ref="sk_manager_delegation_view_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No delegations found</p>
-            <p>A delegation is created automatically when a manager's time off
-               with a delegate employee gets approved.</p>
+            <p>Create a delegation, or set a Delegate Employee on a manager's time off:
+               a delegation is created when it is approved.</p>
+        </field>
+    </record>
+
+
+    <!-- Snapshots -->
+    <record id="sk_delegation_snapshot_view_list" model="ir.ui.view">
+        <field name="name">sk.delegation.snapshot.list</field>
+        <field name="model">sk.delegation.snapshot</field>
+        <field name="arch" type="xml">
+            <list string="Access Snapshots" create="0" edit="0" delete="0">
+                <field name="taken_on"/>
+                <field name="delegation_id"/>
+                <field name="event" widget="badge" decoration-success="event == 'activate'" decoration-info="event == 'deactivate'"/>
+                <field name="user_id"/>
+                <field name="done_by_id"/>
+                <field name="summary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sk_delegation_snapshot_view_form" model="ir.ui.view">
+        <field name="name">sk.delegation.snapshot.form</field>
+        <field name="model">sk.delegation.snapshot</field>
+        <field name="arch" type="xml">
+            <form string="Access Snapshot" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="event"/></h1>
+                        <field name="summary" class="text-muted"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="delegation_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="taken_on"/>
+                            <field name="done_by_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Groups" name="groups">
+                            <group>
+                                <field name="groups_before_ids" widget="many2many_tags"/>
+                                <field name="groups_changed_ids" widget="many2many_tags"/>
+                                <field name="groups_after_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+                        <page string="Team" name="team">
+                            <field name="team_employee_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="job_title"/>
+                                    <field name="department_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="sk_delegation_snapshot_action" model="ir.actions.act_window">
+        <field name="name">Access Snapshots</field>
+        <field name="res_model">sk.delegation.snapshot</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Scopes -->
+    <record id="sk_delegation_scope_view_list" model="ir.ui.view">
+        <field name="name">sk.delegation.scope.list</field>
+        <field name="model">sk.delegation.scope</field>
+        <field name="arch" type="xml">
+            <list string="Delegation Scopes" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="description"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sk_delegation_scope_action" model="ir.actions.act_window">
+        <field name="name">Delegation Scopes</field>
+        <field name="res_model">sk.delegation.scope</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- Acting manager: the team's time off -->
+    <record id="sk_hr_leave_action_delegated" model="ir.actions.act_window">
+        <field name="name">Delegated Time Off</field>
+        <field name="res_model">hr.leave</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="search_view_id" ref="hr_holidays.view_hr_holidays_filter"/>
+        <field name="domain">[('sk_delegated_to_me', '=', True)]</field>
+        <field name="context">{'search_default_to_approve': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to handle</p>
+            <p>Time off requests of the team you cover through an active delegation appear here.</p>
         </field>
     </record>
 
@@ -95,4 +246,13 @@
               parent="hr.menu_hr_root" sequence="99"/>
     <menuitem id="sk_menu_delegation" name="Manager Delegations"
               parent="sk_menu_delegation_root" action="sk_manager_delegation_action" sequence="1"/>
+    <menuitem id="sk_menu_delegation_snapshot" name="Access Snapshots"
+              parent="sk_menu_delegation_root" action="sk_delegation_snapshot_action" sequence="2"
+              groups="hr.group_hr_user"/>
+    <menuitem id="sk_menu_delegation_scope" name="Delegation Scopes"
+              parent="sk_menu_delegation_root" action="sk_delegation_scope_action" sequence="3"
+              groups="hr.group_hr_manager"/>
+    <menuitem id="sk_menu_delegated_time_off" name="Delegated to Me"
+              parent="hr_holidays.menu_hr_holidays_root" action="sk_hr_leave_action_delegated" sequence="4"
+              groups="sk_manager_delegation.group_sk_acting_manager"/>
 </odoo>

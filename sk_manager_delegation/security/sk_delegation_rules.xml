@@ -1,26 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Internal users: only delegations where they are the absent or acting manager -->
+    <!-- Delegations: participants see their own, HR officers see all -->
     <record id="sk_rule_delegation_participant" model="ir.rule">
         <field name="name">Manager Delegation: participants only</field>
         <field name="model_id" ref="model_sk_manager_delegation"/>
         <field name="groups" eval="[Command.link(ref('base.group_user'))]"/>
         <field name="domain_force">['|', ('absent_user_id', '=', user.id), ('acting_user_id', '=', user.id)]</field>
-        <field name="perm_read" eval="True"/>
-        <field name="perm_write" eval="True"/>
-        <field name="perm_create" eval="True"/>
-        <field name="perm_unlink" eval="False"/>
     </record>
-
-    <!-- HR officers: every delegation -->
     <record id="sk_rule_delegation_hr_all" model="ir.rule">
         <field name="name">Manager Delegation: HR officers see all</field>
         <field name="model_id" ref="model_sk_manager_delegation"/>
         <field name="groups" eval="[Command.link(ref('hr.group_hr_user'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
-        <field name="perm_read" eval="True"/>
-        <field name="perm_write" eval="True"/>
-        <field name="perm_create" eval="True"/>
-        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Snapshots follow their delegation -->
+    <record id="sk_rule_snapshot_participant" model="ir.rule">
+        <field name="name">Delegation Snapshot: participants only</field>
+        <field name="model_id" ref="model_sk_delegation_snapshot"/>
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="domain_force">['|', ('delegation_id.absent_user_id', '=', user.id), ('delegation_id.acting_user_id', '=', user.id)]</field>
+    </record>
+    <record id="sk_rule_snapshot_hr_all" model="ir.rule">
+        <field name="name">Delegation Snapshot: HR officers see all</field>
+        <field name="model_id" ref="model_sk_delegation_snapshot"/>
+        <field name="groups" eval="[Command.link(ref('hr.group_hr_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
     </record>
 </odoo>
